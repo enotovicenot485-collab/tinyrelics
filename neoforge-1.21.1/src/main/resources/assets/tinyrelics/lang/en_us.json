@@ -1,4 +1,9 @@
 {
+  "item.tinyrelics.celestial_helmet": "Celestial Archer Helm",
+  "item.tinyrelics.celestial_chestplate": "Celestial Archer Cuirass",
+  "item.tinyrelics.celestial_leggings": "Celestial Archer Greaves",
+  "item.tinyrelics.celestial_boots": "Celestial Archer Boots",
+  "item.tinyrelics.celestial_bow": "Celestial Archer Bow",
   "item.tinyrelics.keeping_charm": "Charm of Keeping",
   "item.tinyrelics.keeping_charm.tooltip": "Returns your whole inventory after death",
   "item.tinyrelics.keeping_charm.tooltip2": "One charm breaks each time",

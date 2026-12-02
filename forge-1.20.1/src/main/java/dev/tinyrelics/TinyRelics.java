@@ -6,6 +6,7 @@ import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.BowItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
@@ -72,6 +73,17 @@ public class TinyRelics {
     /** The guide: given once on first login, and crafted from a book and a gold nugget. */
     public static final RegistryObject<Item> GUIDE_BOOK = ITEMS.register("guide_book",
             () -> new GuideBookItem(new Item.Properties().stacksTo(1)));
+
+    public static final RegistryObject<Item> CELESTIAL_HELMET = ITEMS.register("celestial_helmet",
+            () -> new CelestialArcherArmorItem(ArmorItem.Type.HELMET, new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> CELESTIAL_CHESTPLATE = ITEMS.register("celestial_chestplate",
+            () -> new CelestialArcherArmorItem(ArmorItem.Type.CHESTPLATE, new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> CELESTIAL_LEGGINGS = ITEMS.register("celestial_leggings",
+            () -> new CelestialArcherArmorItem(ArmorItem.Type.LEGGINGS, new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> CELESTIAL_BOOTS = ITEMS.register("celestial_boots",
+            () -> new CelestialArcherArmorItem(ArmorItem.Type.BOOTS, new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<Item> CELESTIAL_BOW = ITEMS.register("celestial_bow",
+            () -> new BowItem(new Item.Properties().rarity(Rarity.RARE).durability(384)));
 
     public static final RegistryObject<Item> THOR_HAMMER = ITEMS.register("thor_hammer",
             () -> new ThorHammerItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()));
