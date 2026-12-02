@@ -2,91 +2,223 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const make = ()=>{
-const S=192,K=2,N=S*K;
-const pal=["000000","49311f","80501e","bc791f","e9ab30","ffdb69","fff3bd","fffdf2","e7e2db","c4bfd5","9c93b4","706b88","553522","8f5c32","c88d48","fff9df","e7c686"];
+const S=256,K=3,N=S*K;
+// Sky Archer V4: face-painted relief armor and individually angled solid feathers.
+const pal=["000000","3c2520","75441e","aa651d","db9429","f7c74b","fff0a0","fffdf2","e9e2de","c9bfd7","9a8bab","675d7d","4b3027","86512d","bd844b","fff9df","e7c686","443b55","83738e","b3a5bf","f8ecd5","fff7ca","f4ae29","583b28","c7a19a"];
 const slots={HEAD:{},CHEST:{},LEGS:{},FEET:{}};
 const baseParts={head:[0,0,0],hat:[0,0,0],body:[0,0,0],right_arm:[-5,2,0],left_arm:[5,2,0],right_leg:[-1.9,12,0],left_leg:[1.9,12,0]};
-const b=(slot,part,x,y,z,w,h,d,mat,inflate=0)=>{(slots[slot][part]??=[]).push({x,y,z,w,h,d,mat,inflate});};
-const H=(...a)=>b("HEAD","head",...a);
-H(-4.7,-9,-4.7,9,2,9,"gold",.2);
-H(-4.7,-7.2,3.8,9,7,1,"gold",.12);
-H(-5,-7.3,-4.3,1,7,8,"gold",.12);
-H(4,-7.3,-4.3,1,7,8,"gold",.12);
-H(-4.4,-7.5,-5.1,8,2,1,"gold",.15);
-H(-1,-9.6,-5.45,2,5,1,"shine",.05);
-H(-4.5,-5.35,-5.25,2,5,1,"gold",.03);
-H(2.5,-5.35,-5.25,2,5,1,"gold",.03);
+const children={HEAD:[],CHEST:[],LEGS:[],FEET:[]};
+const b=(slot,part,x,y,z,w,h,d,mat,inflate=0)=>{if(![w,h,d].every(v=>Number.isInteger(v)&&v>0))throw Error("nonintegral UV");(slots[slot][part]??=[]).push({x,y,z,w,h,d,mat,inflate});};
+const child=(slot,parent,name,point,rot=[0,0,0])=>{children[slot].push({parent,name,point,rot});slots[slot][name]??=[];return name;};
+const H=(...a)=>b("HEAD","head",...a), C=(...a)=>b("CHEST","body",...a), L=(...a)=>b("LEGS","body",...a);
+const mirror=(s,x,w)=>s===1?x:-x-w;
+H(-4.5,-8.9,-4.5,9,2,9,"goldPlate",.16);
+H(-4.5,-7.15,3.8,9,7,1,"goldPlate",.22);
+H(-5,-7.2,-4.4,1,7,8,"goldPlate",.12);
+H(4,-7.2,-4.4,1,7,8,"goldPlate",.12);
+H(-4.5,-7.7,-5.05,9,2,1,"brow",.07);
+H(-1,-9.25,-5.35,2,4,1,"gold",.05);
+H(-.5,-5.6,-5.38,1,2,1,"shine",.04);
 for(const s of [-1,1]){
-const x=(v,w)=>s===1?v:-v-w;
-H(x(4.5,1),-6.7,-.8,1,3,3,"gold",.1);
-for(let i=0;i<4;i++){H(x(5.15+i*.55,2),-7.4-i*1.1,-.55+i*.12,2,4,1,"feather",.04);}
+ const m=(x,w)=>mirror(s,x,w);
+ H(m(2.6,2),-5.8,-5.1,2,5,1,"goldPlate",.09);
+ H(m(3.1,1),-1.7,-5.25,1,1,1,"shine",.04);
+ H(m(4.3,1),-5.9,-2.4,1,3,4,"gold",.15);
+ H(m(4.85,1),-5.2,-1.2,1,2,2,"gem",.09);
 }
-for(const [x,z,w,d] of [[-3,-6,6,1],[-3,5,6,1],[-6,-3,1,6],[5,-3,1,6],[-5,-5,2,1],[3,-5,2,1],[-5,4,2,1],[3,4,2,1],[-5,-4,1,1],[4,-4,1,1],[-5,3,1,1],[4,3,1,1]])b("HEAD","halo",x,-13,z,w,1,d,"halo",.01);
-for(const [x,z] of [[-1,-6],[5,-1],[-1,5],[-6,-1]])b("HEAD","halo",x,-13.35,z,2,1,1,"shine",0);
-const C=(...a)=>b("CHEST","body",...a);
-C(-4,0,-2,8,11,4,"ivory",.82);
-C(-3.5,.4,-3.15,7,1,1,"gold",.05);
-for(const s of [-1,1]){
-const x=(v,w)=>s===1?v:-v-w;
-for(let i=0;i<3;i++)C(x(2.5-i,1),1.2+i,-3.25,1,1,1,"gold",.04);
-C(x(2.8,1),4.3,-3.2,1,4,1,"gold",.02);
-const arm=s===1?"left_arm":"right_arm";const ax=s===1?-1:-3;
-b("CHEST",arm,ax,-2,-2,4,11,4,"ivory",.52);
-b("CHEST",arm,ax-.6,-2.5,-2.65,5,3,5,"ivory",.38);
-b("CHEST",arm,ax-.6,.5,-2.65,5,1,5,"gold",.32);
-b("CHEST",arm,ax-.25,5.1,-2.25,4,1,4,"gold",.76);
-b("CHEST",arm,ax-.25,8,-2.25,4,2,4,"gold",.62);
-const wing=s===1?"wing_left":"wing_right";
-const wx=(v,w)=>s===1?v:-v-w;
-b("CHEST",wing,wx(0,2),-1,0,2,4,2,"gold",.12);
-// Three staggered rows of individual tapered feathers, with raised coverts on both faces.
-for(let i=0;i<8;i++){
- const v=1+i*2, top=[0,-2,-4,-6,-6,-5,-3,-1][i],len=[12,15,19,23,23,21,17,13][i],z=.4+i*.13;
- b("CHEST",wing,wx(v,3),top,z,3,len-4,2,"feather",.02);
- b("CHEST",wing,wx(v+.4,2),top+len-4,z+.18,2,3,1,"feather",.02);
- b("CHEST",wing,wx(v+.8,1),top+len-1,z+.36,1,2,1,"feather",0);
-}
-for(let i=0;i<7;i++){
- const v=.6+i*2.15,top=[-1,-3,-5,-6,-5,-3,-1][i],len=[8,10,12,13,13,11,8][i];
- for(const z of [-1.15,2.1]){
- b("CHEST",wing,wx(v,3),top+1,z+i*.10,3,len-2,1,"feather",.03);
- b("CHEST",wing,wx(v+.5,2),top+len-1,z+i*.10,2,2,1,"feather",.01);
+// Solid three-step vane with a raised shaft, independently angled.
+function feather(slot,parent,name,point,angle,width,length,depth,mat="feather",pitch=0){
+ const n=child(slot,parent,name,point,[pitch,0,angle]),a=Math.max(2,Math.floor(length*.56)),mid=Math.max(1,Math.floor(length*.27)),tip=length-a-mid,z=-depth/2;
+ b(slot,n,-width/2,0,z,width,a,depth,mat,.035);
+ b(slot,n,-(width-1)/2,a-.12,z+.19,width-1,mid+1,Math.max(1,depth-1),mat,.025);
+ if(tip>0)b(slot,n,-.5,a+mid+.36,z+.43,1,tip,1,mat,.015);
+ if(width>=3&&length>=8){
+ b(slot,n,-.5,.4,z-.40,1,a+mid-1,1,"quill",.01);
+ b(slot,n,-.5,.25,z+depth-.42,1,a+mid-2,1,"quill",.015);
  }
 }
-for(let i=0;i<5;i++){
- const v=i*2.1,top=[-1,-3,-4,-4,-3][i];
- b("CHEST",wing,wx(v,3),top,-1.7+i*.1,3,4,1,"ivory",.06);
- b("CHEST",wing,wx(v,3),top,3+i*.10,3,4,1,"ivory",.06);
+for(const s of [-1,1])for(let i=0;i<5;i++){
+ feather("HEAD","head","temple_"+s+"_"+i,[s*(4.8+i*.20),-4.9-i*.33,-.5+i*.16],Math.PI+s*(.36+i*.16),3,[6,7,8,7,5][i],2,"feather",-.08);
 }
-
-}
-C(-2.5,1.1,3.1,5,3,1,"gold",.08);
-C(-.7,1.5,4.35,1,2,1,"shine",.12);
-const L=(...a)=>b("LEGS","body",...a);
-L(-4,9,-2,8,2,4,"leather",.9);
-L(-1,8.85,-3.3,2,2,1,"gold",.2);
-L(-.5,9.3,-4.3,1,1,1,"shine",.1);
+const halo=child("HEAD","head","halo",[0,-13.5,0]);
+for(const [x,z,w,d] of [[-3,-6,6,1],[-3,5,6,1],[-6,-3,1,6],[5,-3,1,6],[-5,-5,2,1],[3,-5,2,1],[-5,4,2,1],[3,4,2,1],[-5,-4,1,1],[4,-4,1,1],[-5,3,1,1],[4,3,1,1]])b("HEAD",halo,x,-.4,z,w,1,d,"halo",.01);
+for(const [x,z] of [[-1,-6],[5,-1],[-1,5],[-6,-1]])b("HEAD",halo,x,-.65,z,2,1,1,"gem",0);
+C(-4,0,-2,8,11,4,"under",.66);
+C(-4,.25,-2.85,8,8,1,"breast",.20);
+C(-3.1,6.6,-3.04,6,3,1,"rib",.13);
+C(-1.5,2.1,-3.48,3,3,1,"medallion",.07);
+C(-.5,2.85,-3.95,1,1,1,"gem",.13);
+C(-4,.6,2.7,8,8,1,"backplate",.11);
+C(-2.5,1.1,3.65,5,3,1,"goldPlate",.14);
+C(-.7,1.5,4.7,1,2,1,"gem",.04);
 for(const s of [-1,1]){
-const leg=s===1?"left_leg":"right_leg";
-const x=(v,w)=>s===1?v:-v-w;
-b("LEGS",leg,-2,0,-2,4,9,4,"ivory",.55);
-b("LEGS",leg,-1.7,-.5,-3.1,3,7,1,"ivory",.08);
-b("LEGS",leg,x(1.2,1),-.4,-3.3,1,6,1,"gold",.04);
-b("LEGS",leg,x(.2,2),6,-3.05,2,1,1,"gold",.05);
-b("LEGS",leg,x(2.2,1),-.6,-1.8,1,6,4,"ivory",.06);
-b("LEGS",leg,x(2.45,1),5.4,-1.8,1,1,4,"gold",.04);
-b("LEGS",leg,-1.8,-.4,2.4,3,6,1,"ivory",.06);
-b("FEET",leg,-2,6,-2,4,6,4,"ivory",.85);
-b("FEET",leg,-2.15,10,-3.45,4,2,2,"ivory",.45);
-b("FEET",leg,-2.35,10.95,-3.7,4,1,6,"gold",.15);
-b("FEET",leg,-2.2,6.1,-2.2,4,1,4,"gold",.95);
-b("FEET",leg,-1.35,8.7,-3.15,2,1,1,"gold",.08);
+ const m=(x,w)=>mirror(s,x,w);
+ C(m(2.55,1),.25,-3.25,1,3,1,"gold",.04);
+ C(m(2.75,1),4.3,-3.16,1,4,1,"goldPlate",.06);
+ const arm=s===1?"left_arm":"right_arm",ax=s===1?-1:-3;
+ b("CHEST",arm,ax,-2,-2,4,11,4,"under",.50);
+ b("CHEST",arm,ax-.55,-2.45,-2.55,5,3,5,"pauldron",.35);
+ b("CHEST",arm,ax-.35,.20,-2.7,5,2,5,"pauldron",.17);
+ b("CHEST",arm,ax+.2,-2.78,-1.7,3,2,4,"ivory",.18);
+ b("CHEST",arm,ax-.1,4.9,-2.35,4,5,4,"bracer",.70);
+ b("CHEST",arm,ax+.65,5.45,-3.24,2,3,1,"medallion",.03);
+ b("CHEST",arm,ax+1.15,6.45,-3.8,1,1,1,"gem",.06);
+ const wing=child("CHEST","body",s===1?"wing_left":"wing_right",[s*2.7,1.4,4.5]);
+ b("CHEST",wing,m(0,4),-1,0,4,5,3,"goldPlate",.13);
+ for(let i=0;i<9;i++){
+ const x=[1,2.7,4.5,6.5,8.5,10.5,12.4,14.2,15.6][i],y=[1,-1.5,-3.6,-5,-5.8,-5.6,-4.3,-2.5,-.4][i],len=[12,15,19,22,23,22,19,15,11][i];
+ feather("CHEST",wing,"primary_"+s+"_"+i,[s*x,y,.9+i*.20],-s*(.12+i*.045),4,len,3,"feather",-.075+i*.015);
+ }
+ for(let i=0;i<8;i++){
+ const x=.8+i*1.95,y=[0,-1.5,-3.5,-4.5,-4.8,-4.4,-3,-1.7][i],len=[8,10,12,14,14,13,11,8][i];
+ for(const back of [false,true]) feather("CHEST",wing,"secondary_"+s+"_"+i+"_"+back,[s*x,y,back?3.15+i*.15:-1.25+i*.12],-s*(.20+i*.045),4,len,2,"feather",back?.14:-.10);
+ }
+ for(let i=0;i<6;i++){
+ const x=.7+i*2.1,y=[-1.3,-3,-4.5,-5.2,-5.0,-3.7][i];
+ for(const back of [false,true])feather("CHEST",wing,"covert_"+s+"_"+i+"_"+back,[s*x,y,back?4.4+i*.12:-2.3+i*.10],-s*(.32+i*.04),3,6+(i%3),2,"covert",back?.14:-.12);
+ }
 }
-const colors={halo:[5,6,15,15,15],gold:[2,3,4,5,6],shine:[3,4,5,6,15],ivory:[10,9,8,7,15],feather:[11,10,9,8,7],leather:[1,12,13,14,16]};
-function atlas(parts){const pixels=new Uint8Array(N*N);let u=0,v=0,row=0;for(const boxes of Object.values(parts))for(const box of boxes){const {w,h,d,mat}=box,W=2*(w+d),T=h+d;if(u+W>S){u=0;v+=row+1;row=0;}if(v+T>S)throw Error("atlas overflow");box.u=u;box.v=v;row=Math.max(row,T);u+=W+1;const faces=[[box.u+d,box.v,w,d,"top"],[box.u+d+w,box.v,w,d,"bottom"],[box.u,box.v+d,d,h,"side"],[box.u+d,box.v+d,w,h,"front"],[box.u+d+w,box.v+d,d,h,"side"],[box.u+2*d+w,box.v+d,w,h,"back"]];for(const [fx,fy,fw,fh,face] of faces){for(let y=0;y<fh*K;y++)for(let x=0;x<fw*K;x++){let q=face==="top"?4:face==="bottom"?0:face==="side"?2:3;const edge=x===0||x===fw*K-1||y===fh*K-1;if(edge)q=Math.max(0,q-1);if(y===0)q=Math.min(4,q+1);if(mat==="feather"){q=y<fh*K*.2?3:y>fh*K*.85?1:4;if(x===0||x===fw*K-1)q=Math.max(0,q-2);if(x===Math.floor(fw*K/2)&&y%3!==0)q=Math.min(4,q+1);}else if(mat==="halo"){q=face==="bottom"?1:4;}else if(mat==="gold"||mat==="shine"){if(x===Math.floor(fw*K*.35))q=4;else if(Math.abs(x+y-fw*K*.65)<1.2)q=Math.min(4,q+1);}else if(mat==="ivory"&&face!=="top"&&y>fh*K*.7)q=Math.max(1,q-1);pixels[(fy*K+y)*N+fx*K+x]=colors[mat][q];}}}return pixels;}
-function png(p,w,h){const be=n=>[n>>>24&255,n>>>16&255,n>>>8&255,n&255];let crcTable=Array.from({length:256},(_,i)=>{let c=i;for(let j=0;j<8;j++)c=c&1?0xedb88320^(c>>>1):c>>>1;return c>>>0});const chunk=(type,data)=>{const a=[...type].map(x=>x.charCodeAt(0)).concat(Array.from(data));let c=0xffffffff;for(const k of a)c=crcTable[(c^k)&255]^(c>>>8);return [...be(data.length),...a,...be((c^0xffffffff)>>>0)];};let raw=[];for(let y=0;y<h;y++){raw.push(0);for(let x=0;x<w;x++)raw.push(p[y*w+x]);}let z=[0x78,0x01];for(let i=0;i<raw.length;i+=65535){const len=Math.min(65535,raw.length-i);z.push(i+len===raw.length?1:0,len&255,len>>8,~len&255,(~len>>8)&255,...raw.slice(i,i+len));}let a=1,d=0;for(const k of raw){a=(a+k)%65521;d=(d+a)%65521;}z.push(...be((d<<16)|a));const pl=pal.flatMap(s=>[0,2,4].map(i=>parseInt(s.slice(i,i+2),16)));return Uint8Array.from([137,80,78,71,13,10,26,10,...chunk("IHDR",[...be(w),...be(h),8,3,0,0,0]),...chunk("PLTE",pl),...chunk("tRNS",[0]),...chunk("IDAT",z),...chunk("IEND",[])]);}
-function icon(slot){const p=new Uint8Array(32*32);const rect=(x,y,w,h,c)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)if(i>=0&&i<32&&j>=0&&j<32)p[j*32+i]=c;};const shape=(x,y,w,h,c)=>{rect(x-1,y-1,w+2,h+2,1);rect(x,y,w,h,c);rect(x,y,w,1,6);};if(slot==="HEAD"){for(let s of [-1,1])for(let i=0;i<3;i++)shape(s<0?5-i:23+i,10-i*3,3,8,7);shape(9,8,14,14,4);rect(12,13,8,10,0);rect(14,8,3,8,6);rect(11,3,10,1,5);rect(9,4,2,2,6);rect(21,4,2,2,6);rect(11,6,10,1,5);}if(slot==="CHEST"){for(let s of [-1,1])for(let i=0;i<4;i++)shape(s<0?7-i*2:22+i*2,9-i,2,15-i,8);shape(10,8,12,17,7);shape(5,9,5,6,4);shape(22,9,5,6,4);rect(10,12,2,2,5);rect(20,12,2,2,5);rect(12,14,2,2,5);rect(18,14,2,2,5);rect(14,16,4,2,5);rect(10,23,12,2,13);}if(slot==="LEGS"){shape(8,7,16,5,13);shape(8,12,7,14,8);shape(17,12,7,14,8);rect(9,11,5,9,7);rect(18,11,5,9,7);rect(9,18,2,5,5);rect(21,18,2,5,5);rect(14,8,4,4,5);}if(slot==="FEET"){for(const x of [6,18]){shape(x,8,8,15,8);shape(x-1,21,10,5,4);rect(x,10,8,2,5);rect(x,21,8,2,7);}}return p;}
-const pngs={};for(const [slot,parts] of Object.entries(slots)){const key={HEAD:"head",CHEST:"chest",LEGS:"legs",FEET:"feet"}[slot];const item={HEAD:"helmet",CHEST:"chestplate",LEGS:"leggings",FEET:"boots"}[slot];pngs["textures/models/armor/archer_"+key+".png"]=png(atlas(parts),N,N);pngs["textures/item/archer_"+item+".png"]=png(icon(slot),32,32);}
+L(-4,9,-2,8,2,4,"leather",.82);
+L(-1.5,8.75,-3.25,3,3,1,"medallion",.07);
+L(-.5,9.7,-4.15,1,1,1,"gem",.05);
+for(const s of [-1,1]){
+ const leg=s===1?"left_leg":"right_leg",m=(x,w)=>mirror(s,x,w);
+ b("LEGS",leg,-2,0,-2,4,8,4,"under",.35);
+ b("LEGS",leg,-1.5,.1,-2.65,3,5,1,"greave",.08);
+ // mirrored inner tabard halves: local coordinates face the center of the player
+ b("LEGS",leg,m(-1.9,2),-.2,-3.35,2,7,1,"tabard",.04);
+ b("LEGS",leg,m(-1.75,1),6.6,-3.43,1,2,1,"tabard",.025);
+ b("LEGS",leg,m(1.7,1),-.25,-2.0,1,6,4,"tabard",.12);
+ b("LEGS",leg,-1.5,.15,2.4,3,5,1,"tabard",.09);
+ b("LEGS",leg,-1,5.5,-2.75,2,2,1,"medallion",.04);
+ b("FEET",leg,-2,7,-2,4,5,4,"greave",.42);
+ b("FEET",leg,-2,9.4,-3.5,4,2,2,"toe",.33);
+ b("FEET",leg,-2,11,-3.5,4,1,6,"sole",.35);
+ b("FEET",leg,-2,7,-2,4,1,4,"goldPlate",.50);
+ b("FEET",leg,-1,8.2,-2.72,2,2,1,"medallion",.03);
+}
+const gold=[2,3,4,5,6],white=[11,10,9,8,7],dark=[17,11,18,19,9];
+function facePixel(mat,face,x,y,w,h){
+ const u=(x+.5)/w,v=(y+.5)/h,c=Math.abs(u-.5)*2,rim=x===0||x===w-1||y===0||y===h-1,inner=x===1||x===w-2||y===1||y===h-2,front=face==="front"||face==="back",vertical=face!=="top"&&face!=="bottom",shade=face==="top"?1:face==="bottom"?-1:0;
+ const choose=(p,q)=>p[Math.max(0,Math.min(4,q+shade))];
+ if(mat==="halo")return y===0?21:6;
+ if(mat==="gem")return rim?4:(c+Math.abs(v-.5)*2>.85?22:21);
+ if(mat==="shine")return rim?4:6;
+ if(["gold","goldPlate","brow","sole"].includes(mat)){
+  if(rim)return 2;if(inner)return y===1?6:3;
+  if(mat==="goldPlate"||mat==="brow"){
+   if(front&&w>=10&&h>=7&&Math.abs(v-(.20+.36*c))<.055)return 6;
+   if(front&&w>=10&&h>=7&&Math.abs(v-(.28+.36*c))<.055)return 2;
+   if(c<.13)return 5;
+  }
+  return choose(gold,v>.76?1:Math.abs(u+.52*v-.58)<.13?4:v<.34?3:2);
+ }
+ if(mat==="leather"||mat==="under"){
+  if(rim)return mat==="leather"?1:17;
+  if(mat==="leather")return (x%5===1&&y===2)?5:(y===1||v<.25?13:v>.72?12:14);
+  return choose(dark,((Math.floor(x/3)+Math.floor(y/3))%2===0?2:1)+(v<.25?1:0));
+ }
+ if(["feather","covert","quill"].includes(mat)){
+  if(mat==="quill")return rim?9:7;
+  if(!vertical)return face==="top"?7:10;
+  if(rim)return 10;if(c<.17)return 7;
+  const barb=((y+Math.floor(c*3))%7===0);
+  return choose(white,c>.78?1:c>.55?2:barb?2:v>.83?2:4);
+ }
+ if(mat==="medallion"){
+  if(rim)return 2;const d=c+Math.abs(v-.5)*2;
+  return d>.96?3:d>.62?5:d>.36?22:21;
+ }
+ if(mat==="tabard"){
+  if(x===0||x===w-1||y===h-1)return 2;
+  if(x===1||x===w-2||y===h-2)return 5;
+  return choose(white,c>.68?2:c<.21?4:3);
+ }
+ if(rim)return 11;if(inner)return (y===1||x===1)?6:3;
+ if(mat==="breast"&&front){
+  const line=.12+.48*(1-c);
+  if(Math.abs(v-line)<.07)return 5;
+  if(Math.abs(v-line-.09)<.05)return 3;
+  if(v>.69&&Math.abs(v-(.78+.12*(1-c)))<.055)return 10;
+  if(c<.13&&v>.44&&v<.82)return 6;
+ }
+ if(["bracer","greave","backplate"].includes(mat)&&front&&w>=9&&h>=9){
+  const diamond=c+Math.abs(v-.48)*2;
+  if(diamond>.53&&diamond<.76)return 5;if(diamond<.29)return 6;
+  if(diamond>.76&&diamond<.90)return 10;
+ }
+ if(["pauldron","toe","rib"].includes(mat)){if(v>.69&&v<.87)return 5;if(v>=.87)return 3;}
+ return choose(white,v>.79?1:v>.62?2:c>.74?2:Math.abs(u+.33*v-.54)<.17?4:3);
+}
+function atlas(parts){
+ const pixels=new Uint8Array(N*N),glow=new Uint8Array(N*N);let u=0,v=0,row=0;
+ for(const boxes of Object.values(parts))for(const box of boxes){
+  const {w,h,d,mat}=box,W=2*(w+d),T=h+d;
+  if(u+W>S){u=0;v+=row+1;row=0;}
+  if(v+T>S)throw Error("atlas overflow "+v+" "+T);
+  box.u=u;box.v=v;row=Math.max(row,T);u+=W+1;
+  const faces=[[box.u+d,box.v,w,d,"top"],[box.u+d+w,box.v,w,d,"bottom"],[box.u,box.v+d,d,h,"side"],[box.u+d,box.v+d,w,h,"front"],[box.u+d+w,box.v+d,d,h,"side"],[box.u+2*d+w,box.v+d,w,h,"back"]];
+  for(const [fx,fy,fw,fh,face] of faces)for(let y=0;y<fh*K;y++)for(let x=0;x<fw*K;x++){
+   const ix=(fy*K+y)*N+fx*K+x,col=facePixel(mat,face,x,y,fw*K,fh*K);
+   pixels[ix]=col;if(mat==="halo"||mat==="gem")glow[ix]=col===2||col===4?0:col;
+  }
+ }
+ return {pixels,glow};
+}
+function png(p,w,h){
+ const be=n=>[n>>>24&255,n>>>16&255,n>>>8&255,n&255],crcTable=Array.from({length:256},(_,i)=>{let c=i;for(let j=0;j<8;j++)c=c&1?0xedb88320^(c>>>1):c>>>1;return c>>>0;});
+ const chunk=(type,data)=>{const a=[...type].map(x=>x.charCodeAt(0)).concat(Array.from(data));let c=0xffffffff;for(const k of a)c=crcTable[(c^k)&255]^(c>>>8);return [...be(data.length),...a,...be((c^0xffffffff)>>>0)];};
+ const raw=new Uint8Array((w+1)*h);for(let y=0;y<h;y++)raw.set(p.subarray(y*w,(y+1)*w),y*(w+1)+1);
+ const z=[0x78,0x01];let bits=0,nbit=0;
+ const put=(v,n)=>{bits|=v<<nbit;nbit+=n;while(nbit>=8){z.push(bits&255);bits>>>=8;nbit-=8;}};
+ const rev=(v,n)=>{let r=0;for(let i=0;i<n;i++)r=r*2+((v>>i)&1);return r;};
+ const lit=x=>{if(x<=143)put(rev(x+48,8),8);else if(x<=255)put(rev(x-144+400,9),9);else if(x<=279)put(rev(x-256,7),7);else put(rev(x-280+192,8),8);};
+ const lb=[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258],le=[0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0];
+ put(3,3);
+ for(let i=0;i<raw.length;){let n=0;if(i>0&&raw[i]===raw[i-1])while(n<258&&i+n<raw.length&&raw[i+n]===raw[i-1])n++;if(n>=3){let k=lb.length-1;while(lb[k]>n)k--;lit(257+k);put(n-lb[k],le[k]);put(0,5);i+=n;}else{lit(raw[i]);i++;}}
+ lit(256);if(nbit)z.push(bits&255);
+ let a=1,d=0;for(const k of raw){a=(a+k)%65521;d=(d+a)%65521;}z.push(...be((d<<16)|a));
+ const pl=pal.flatMap(s=>[0,2,4].map(i=>parseInt(s.slice(i,i+2),16)));
+ return Uint8Array.from([137,80,78,71,13,10,26,10,...chunk("IHDR",[...be(w),...be(h),8,3,0,0,0]),...chunk("PLTE",pl),...chunk("tRNS",[0]),...chunk("IDAT",z),...chunk("IEND",[])]);
+}
+function icon(slot){
+ const n=48,p=new Uint8Array(n*n);
+ function dot(x,y,c){if(x>=0&&y>=0&&x<n&&y<n)p[y*n+x]=c;}
+ function poly(points,c){for(let y=0;y<n;y++)for(let x=0;x<n;x++){let hit=false;for(let i=0,j=points.length-1;i<points.length;j=i++){const [a,b]=points[i],[d,e]=points[j];if((b>y+.5)!=(e>y+.5)&&x+.5<(d-a)*(y+.5-b)/(e-b)+a)hit=!hit;}if(hit)dot(x,y,c);}}
+ function rect(x,y,w,h,c){poly([[x,y],[x+w,y],[x+w,y+h],[x,y+h]],c);}
+ function diamond(x,y,r){poly([[x,y-r],[x+r,y],[x,y+r],[x-r,y]],2);poly([[x,y-r+2],[x+r-2,y],[x,y+r-2],[x-r+2,y]],5);dot(x,y,21);}
+ function wing(side,x,y,size){for(let i=0;i<6;i++){const a=x+side*i*size*.43,b=y+i*size*.23,polypts=[[a,b],[a+side*size*.6,b-size*.35],[a+side*size,b+size*.22],[a+side*size*.25,b+size*1.3],[a,b+size*.9]];poly(polypts,11);poly([[a+side,b],[a+side*size*.55,b-size*.22],[a+side*size*.77,b+size*.21],[a+side*size*.23,b+size*1.1]],8);}}
+ if(slot==="HEAD"){
+  wing(-1,15,17,4);wing(1,33,17,4);
+  poly([[13,15],[17,11],[31,11],[35,15],[35,34],[29,34],[29,25],[19,25],[19,34],[13,34]],1);
+  poly([[14,15],[18,12],[30,12],[34,15],[34,32],[30,32],[30,23],[18,23],[18,32],[14,32]],4);
+  poly([[15,16],[18,14],[30,14],[33,16],[29,19],[24,22],[19,19]],5);
+  rect(23,12,3,13,6);rect(15,24,2,7,6);rect(31,24,2,7,3);
+  poly([[15,7],[20,4],[28,4],[33,7],[28,10],[20,10]],5);poly([[19,7],[22,6],[26,6],[29,7],[26,8],[22,8]],0);rect(21,4,6,1,21);
+ }else if(slot==="CHEST"){
+  wing(-1,16,12,5);wing(1,32,12,5);
+  poly([[14,9],[20,9],[24,13],[28,9],[34,9],[40,14],[37,25],[33,25],[33,39],[15,39],[15,25],[11,25],[8,14]],1);
+  poly([[15,10],[20,10],[24,15],[28,10],[33,10],[38,14],[36,23],[31,23],[31,37],[17,37],[17,23],[12,23],[10,14]],8);
+  poly([[16,14],[24,19],[32,14],[30,20],[24,24],[18,20]],4);
+  poly([[17,15],[24,20],[31,15],[24,22]],6);
+  rect(16,31,16,5,12);rect(16,31,16,1,5);diamond(24,22,5);diamond(24,33,3);
+  rect(11,20,6,2,5);rect(31,20,6,2,5);
+ }else if(slot==="LEGS"){
+  poly([[12,8],[36,8],[37,18],[35,40],[25,40],[24,25],[23,40],[13,40],[11,18]],1);
+  rect(13,10,22,7,13);rect(14,18,9,20,9);rect(25,18,9,20,9);
+  poly([[15,17],[24,17],[21,35],[14,29]],5);poly([[17,18],[22,18],[20,32],[16,28]],7);
+  poly([[24,17],[33,17],[34,29],[27,35]],5);poly([[26,18],[31,18],[32,28],[28,32]],7);diamond(24,13,5);
+  rect(14,34,8,2,5);rect(26,34,8,2,5);
+ }else{
+  for(const x of [10,25]){
+   poly([[x,10],[x+12,10],[x+13,29],[x+16,33],[x+16,40],[x-2,40],[x-2,33],[x,28]],1);
+   rect(x+1,12,10,18,9);rect(x+2,13,8,15,8);rect(x,12,12,3,5);
+   poly([[x,30],[x+10,29],[x+14,34],[x+14,37],[x,37]],7);rect(x,37,15,2,4);diamond(x+6,21,4);
+  }
+ }
+ return p;
+}
+const pngs={};for(const [slot,parts] of Object.entries(slots)){const key={HEAD:"head",CHEST:"chest",LEGS:"legs",FEET:"feet"}[slot];const item={HEAD:"helmet",CHEST:"chestplate",LEGS:"leggings",FEET:"boots"}[slot];const a=atlas(parts);pngs["textures/models/armor/archer_"+key+".png"]=png(a.pixels,N,N);pngs["textures/models/armor/archer_"+key+"_glow.png"]=png(a.glow,N,N);pngs["textures/item/archer_"+item+".png"]=png(icon(slot),48,48);}
 const num=x=>Number(x).toFixed(3).replace(/0+$/,"").replace(/\.$/,".0")+"F";
 const args=a=>a.map(num).join(", ");
 const builder=boxes=> "CubeListBuilder.create()"+(boxes??[]).map(o=>`\n                    .texOffs(${o.u}, ${o.v}).addBox(${args([o.x,o.y,o.z,o.w,o.h,o.d])}, new CubeDeformation(${num(o.inflate)}))`).join("");
@@ -106,7 +238,7 @@ public final class ArcherArmorModels {
     public static HumanoidModel<LivingEntity> get(EquipmentSlot slot, LivingEntity entity) {
         HumanoidModel<LivingEntity> model = MODELS.computeIfAbsent(slot, ArcherArmorModels::bake);
         if (slot == EquipmentSlot.HEAD) {
-            model.head.getChild("halo").yRot = (entity.tickCount % 240) * ((float)Math.PI / 120.0F);
+            model.head.getChild("halo").yRot = (entity.tickCount % 160) * ((float)Math.PI / 80.0F);
         }
         if (slot == EquipmentSlot.CHEST) {
             float sway = (float)Math.sin(entity.tickCount * 0.12F) * 0.07F;
@@ -122,7 +254,7 @@ public final class ArcherArmorModels {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
         switch (slot) {
-${Object.entries(slots).map(([slot,parts])=>`            case ${slot} -> {\n${Object.entries(baseParts).map(([name,point])=>`                ${(name==="body"&&slot==="CHEST")||(name==="head"&&slot==="HEAD")?"PartDefinition "+name+" = ":""}root.addOrReplaceChild("${name}", ${builder(parts[name])}, PartPose.offset(${args(point)}));`).join("\n")}${slot==="HEAD"?`\n                head.addOrReplaceChild("halo", ${builder(parts.halo)}, PartPose.offset(0.0F, 0.0F, 0.0F));`:""}${slot==="CHEST"?`\n                body.addOrReplaceChild("wing_left", ${builder(parts.wing_left)}, PartPose.offset(2.4F, 2.0F, 4.1F));\n                body.addOrReplaceChild("wing_right", ${builder(parts.wing_right)}, PartPose.offset(-2.4F, 2.0F, 4.1F));`:""}\n            }`).join("\n")}
+${Object.entries(slots).map(([slot,parts])=>`            case ${slot} -> {\n${Object.entries(baseParts).map(([name,point])=>`                PartDefinition ${name} = root.addOrReplaceChild("${name}", ${builder(parts[name])}, PartPose.offset(${args(point)}));`).join("\n")}\n${children[slot].map(c=>`                PartDefinition ${c.name.replace(/-/g,"m")} = ${c.parent.replace(/-/g,"m")}.addOrReplaceChild("${c.name}", ${builder(parts[c.name])}, PartPose.offsetAndRotation(${args([...c.point,...c.rot])}));`).join("\n")}\n            }`).join("\n")}
             default -> throw new IllegalArgumentException("Not a humanoid armor slot: " + slot);
         }
         return new HumanoidModel<>(LayerDefinition.create(mesh, ${S}, ${S}).bakeRoot());
