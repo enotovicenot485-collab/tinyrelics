@@ -18,11 +18,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 
-/**
- * The glow of the necromancer armor: the eyes, the soul gem and every other cyan
- * detail are drawn a second time at full brightness, slowly pulsing, the way a
- * spider's eyes shine in the dark.
- */
+/** Full-bright halo and animated golden chest/belt accents. */
 public class ArcherGlowLayer<T extends LivingEntity, M extends EntityModel<T>> extends RenderLayer<T, M> {
     private static final EquipmentSlot[] SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
     private static final Map<EquipmentSlot, ResourceLocation> TEXTURES = new EnumMap<>(EquipmentSlot.class);
@@ -45,11 +41,13 @@ public class ArcherGlowLayer<T extends LivingEntity, M extends EntityModel<T>> e
         }
         // Swings from almost dark to a white-hot flare about once every second and a half,
         // strong enough to see in daylight.
-        float pulse = 0.80F + 0.20F * Mth.sin(ageInTicks * 0.12F);
+        float wave = 0.5F + 0.5F * Mth.sin(ageInTicks * 0.16F);
+        float flare = wave * wave * wave;
         for (EquipmentSlot slot : SLOTS) {
             if (!(entity.getItemBySlot(slot).getItem() instanceof ArcherArmorItem)) {
                 continue;
             }
+            float pulse = slot == EquipmentSlot.HEAD ? 0.85F : 0.20F + 0.80F * flare;
             HumanoidModel<LivingEntity> model = ArcherArmorModels.get(slot, entity);
             copyPose(parent, model);
             showOnly(model, slot);

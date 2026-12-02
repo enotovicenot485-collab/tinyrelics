@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const make = ()=>{
 const S=256,K=3,N=S*K;
-// Sky Archer V4: face-painted relief armor and individually angled solid feathers.
+// Sky Archer V4.1: preserve V4 silhouette and UVs; slim feather depth, remove wrist jewels, pulse chest/belt.
 const pal=["000000","3c2520","75441e","aa651d","db9429","f7c74b","fff0a0","fffdf2","e9e2de","c9bfd7","9a8bab","675d7d","4b3027","86512d","bd844b","fff9df","e7c686","443b55","83738e","b3a5bf","f8ecd5","fff7ca","f4ae29","583b28","c7a19a"];
 const slots={HEAD:{},CHEST:{},LEGS:{},FEET:{}};
 const baseParts={head:[0,0,0],hat:[0,0,0],body:[0,0,0],right_arm:[-5,2,0],left_arm:[5,2,0],right_leg:[-1.9,12,0],left_leg:[1.9,12,0]};
@@ -97,6 +97,27 @@ for(const s of [-1,1]){
  b("FEET",leg,-2,7,-2,4,1,4,"goldPlate",.50);
  b("FEET",leg,-1,8.2,-2.72,2,2,1,"medallion",.03);
 }
+// Keep UV allocations stable, but compress the physical feather cross-section.
+for(const slot of ["HEAD","CHEST"]){
+ const factor=slot==="HEAD"?.40:.48;
+ for(const c of children[slot]){
+  if(!/^(temple_|primary_|secondary_|covert_)/.test(c.name))continue;
+  if(slot==="CHEST")c.point[2]=1.05+(c.point[2]-1.05)*.52;
+  c.rot[0]*=.65;
+  for(const box of slots[slot][c.name]){
+   if(box.mat==="quill"){box.skip=true;continue;}
+   const midZ=(box.z+box.d/2)*factor;
+   box.z=midZ-box.d/2;
+   box.zInflate=(box.d*factor-box.d)/2+box.inflate;
+  }
+ }
+}
+for(const arm of ["left_arm","right_arm"])for(const box of slots.CHEST[arm]){
+ if(box.mat==="medallion"||box.mat==="gem")box.skip=true;
+ if(box.mat==="bracer")box.mat="bracerPlain";
+}
+for(const slot of ["CHEST","LEGS"])for(const box of slots[slot].body)
+ if(box.mat==="medallion")box.glint=true;
 const gold=[2,3,4,5,6],white=[11,10,9,8,7],dark=[17,11,18,19,9];
 function facePixel(mat,face,x,y,w,h){
  const u=(x+.5)/w,v=(y+.5)/h,c=Math.abs(u-.5)*2,rim=x===0||x===w-1||y===0||y===h-1,inner=x===1||x===w-2||y===1||y===h-2,front=face==="front"||face==="back",vertical=face!=="top"&&face!=="bottom",shade=face==="top"?1:face==="bottom"?-1:0;
@@ -147,7 +168,7 @@ function facePixel(mat,face,x,y,w,h){
   if(diamond>.53&&diamond<.76)return 5;if(diamond<.29)return 6;
   if(diamond>.76&&diamond<.90)return 10;
  }
- if(["pauldron","toe","rib"].includes(mat)){if(v>.69&&v<.87)return 5;if(v>=.87)return 3;}
+ if(["pauldron","toe","rib","bracerPlain"].includes(mat)){if(v>.69&&v<.87)return 5;if(v>=.87)return 3;}
  return choose(white,v>.79?1:v>.62?2:c>.74?2:Math.abs(u+.33*v-.54)<.17?4:3);
 }
 function atlas(parts){
@@ -160,7 +181,15 @@ function atlas(parts){
   const faces=[[box.u+d,box.v,w,d,"top"],[box.u+d+w,box.v,w,d,"bottom"],[box.u,box.v+d,d,h,"side"],[box.u+d,box.v+d,w,h,"front"],[box.u+d+w,box.v+d,d,h,"side"],[box.u+2*d+w,box.v+d,w,h,"back"]];
   for(const [fx,fy,fw,fh,face] of faces)for(let y=0;y<fh*K;y++)for(let x=0;x<fw*K;x++){
    const ix=(fy*K+y)*N+fx*K+x,col=facePixel(mat,face,x,y,fw*K,fh*K);
-   pixels[ix]=col;if(mat==="halo"||mat==="gem")glow[ix]=col===2||col===4?0:col;
+   pixels[ix]=col;
+   if(!box.skip){
+    if(mat==="halo"||mat==="gem")glow[ix]=col===2||col===4?0:col;
+    if(box.glint&&(face==="front")&&col!==2&&col!==3){
+      const U=(x+.5)/(fw*K),V=(y+.5)/(fh*K);
+      const diamond=Math.abs(U-.5)+Math.abs(V-.5);
+      if(diamond<.29||Math.abs(U+V-.77)<.10)glow[ix]=col===21?21:6;
+    }
+   }
   }
  }
  return {pixels,glow};
@@ -221,7 +250,7 @@ function icon(slot){
 const pngs={};for(const [slot,parts] of Object.entries(slots)){const key={HEAD:"head",CHEST:"chest",LEGS:"legs",FEET:"feet"}[slot];const item={HEAD:"helmet",CHEST:"chestplate",LEGS:"leggings",FEET:"boots"}[slot];const a=atlas(parts);pngs["textures/models/armor/archer_"+key+".png"]=png(a.pixels,N,N);pngs["textures/models/armor/archer_"+key+"_glow.png"]=png(a.glow,N,N);pngs["textures/item/archer_"+item+".png"]=png(icon(slot),48,48);}
 const num=x=>Number(x).toFixed(3).replace(/0+$/,"").replace(/\.$/,".0")+"F";
 const args=a=>a.map(num).join(", ");
-const builder=boxes=> "CubeListBuilder.create()"+(boxes??[]).map(o=>`\n                    .texOffs(${o.u}, ${o.v}).addBox(${args([o.x,o.y,o.z,o.w,o.h,o.d])}, new CubeDeformation(${num(o.inflate)}))`).join("");
+const builder=boxes=> "CubeListBuilder.create()"+(boxes??[]).filter(o=>!o.skip).map(o=>`\n                    .texOffs(${o.u}, ${o.v}).addBox(${args([o.x,o.y,o.z,o.w,o.h,o.d])}, new CubeDeformation(${o.zInflate===undefined?num(o.inflate):args([o.inflate,o.inflate,o.zInflate])}))`).join("");
 const java=`package dev.tinyrelics.client;
 import java.util.EnumMap;
 import java.util.Map;
