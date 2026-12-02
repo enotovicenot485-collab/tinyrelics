@@ -22,12 +22,16 @@ import net.minecraft.world.entity.LivingEntity;
 public class ArcherGlowLayer<T extends LivingEntity, M extends EntityModel<T>> extends RenderLayer<T, M> {
     private static final EquipmentSlot[] SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
     private static final Map<EquipmentSlot, ResourceLocation> TEXTURES = new EnumMap<>(EquipmentSlot.class);
-    private static final Map<EquipmentSlot, ResourceLocation> SPARKS = new EnumMap<>(EquipmentSlot.class);
+    private static final Map<EquipmentSlot, ResourceLocation[]> GLINTS = new EnumMap<>(EquipmentSlot.class);
 
     static {
         for (EquipmentSlot slot : SLOTS) {
             TEXTURES.put(slot, ResourceLocation.fromNamespaceAndPath(TinyRelics.MODID, "textures/models/armor/archer_" + slot.getName() + "_glow.png"));
-            SPARKS.put(slot, ResourceLocation.fromNamespaceAndPath(TinyRelics.MODID, "textures/models/armor/archer_" + slot.getName() + "_spark.png"));
+            ResourceLocation[] frames = new ResourceLocation[6];
+            for (int i = 0; i < frames.length; i++) {
+                frames[i] = ResourceLocation.fromNamespaceAndPath(TinyRelics.MODID, "textures/models/armor/archer_" + slot.getName() + "_glint_" + i + ".png");
+            }
+            GLINTS.put(slot, frames);
         }
     }
 
@@ -49,12 +53,11 @@ public class ArcherGlowLayer<T extends LivingEntity, M extends EntityModel<T>> e
             if (!(entity.getItemBySlot(slot).getItem() instanceof ArcherArmorItem)) {
                 continue;
             }
-            float phase = ageInTicks + 19.0F * slot.ordinal();
-            float shimmer = Math.max(0.0F, Mth.sin(phase * 0.075F));
-            shimmer = shimmer * shimmer * shimmer * shimmer * shimmer * shimmer;
-            ResourceLocation texture = shimmer > 0.12F ? SPARKS.get(slot) : TEXTURES.get(slot);
-            float pulse = slot == EquipmentSlot.HEAD ? 0.85F : 0.20F + 0.80F * flare;
-            if (shimmer > 0.12F) pulse = Math.max(pulse, shimmer);
+            int cycle = Math.floorMod((int) ageInTicks + 21 * slot.ordinal(), 88);
+            boolean sweeping = cycle < 24;
+            ResourceLocation texture = sweeping ? GLINTS.get(slot)[cycle / 4] : TEXTURES.get(slot);
+            float pulse = slot == EquipmentSlot.HEAD ? 0.95F : 0.48F + 0.52F * flare;
+            if (sweeping) pulse = Math.max(pulse, 0.85F + 0.15F * Mth.sin((float)Math.PI * cycle / 24.0F));
             HumanoidModel<LivingEntity> model = ArcherArmorModels.get(slot, entity);
             copyPose(parent, model);
             showOnly(model, slot);
