@@ -2,7 +2,7 @@ name: Build mod
 
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, 'feature/sky-archer-armor']
   workflow_dispatch:
 
 permissions:
@@ -49,7 +49,7 @@ jobs:
   release:
     name: Publish jars
     needs: build
-    if: always()
+    if: ${{ always() && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
