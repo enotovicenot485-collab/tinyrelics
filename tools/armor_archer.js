@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const make = ()=>{
 const S=256,K=3,N=S*K;
-// Sky Archer V4.2: preserve wing span, sculpt broad feather vanes with continuous shading; replace checkerboard undercloth.
+// Sky Archer V4.3: slimmer wings, extra rear coverts, fitted helmet, aligned halo, staggered shimmering gold.
 const pal=["000000","3c2520","75441e","aa651d","db9429","f7c74b","fff0a0","fffdf2","e9e2de","c9bfd7","9a8bab","675d7d","4b3027","86512d","bd844b","fff9df","e7c686","443b55","83738e","b3a5bf","f8ecd5","fff7ca","f4ae29","583b28","c7a19a"];
 const slots={HEAD:{},CHEST:{},LEGS:{},FEET:{}};
 const baseParts={head:[0,0,0],hat:[0,0,0],body:[0,0,0],right_arm:[-5,2,0],left_arm:[5,2,0],right_leg:[-1.9,12,0],left_leg:[1.9,12,0]};
@@ -12,19 +12,19 @@ const b=(slot,part,x,y,z,w,h,d,mat,inflate=0)=>{if(![w,h,d].every(v=>Number.isIn
 const child=(slot,parent,name,point,rot=[0,0,0])=>{children[slot].push({parent,name,point,rot});slots[slot][name]??=[];return name;};
 const H=(...a)=>b("HEAD","head",...a), C=(...a)=>b("CHEST","body",...a), L=(...a)=>b("LEGS","body",...a);
 const mirror=(s,x,w)=>s===1?x:-x-w;
-H(-4.5,-8.9,-4.5,9,2,9,"goldPlate",.16);
-H(-4.5,-7.15,3.8,9,7,1,"goldPlate",.22);
-H(-5,-7.2,-4.4,1,7,8,"goldPlate",.12);
-H(4,-7.2,-4.4,1,7,8,"goldPlate",.12);
-H(-4.5,-7.7,-5.05,9,2,1,"brow",.07);
-H(-1,-9.25,-5.35,2,4,1,"gold",.05);
-H(-.5,-5.6,-5.38,1,2,1,"shine",.04);
+H(-4.5,-8.55,-4.5,9,2,9,"goldPlate",.06);
+H(-4.5,-7.15,3.55,9,7,1,"goldPlate",.10);
+H(-4.72,-7.2,-4.4,1,7,8,"goldPlate",.06);
+H(3.72,-7.2,-4.4,1,7,8,"goldPlate",.06);
+H(-4.5,-7.7,-4.75,9,2,1,"brow",.04);
+H(-1,-8.95,-5.02,2,4,1,"gold",.04);
+H(-.5,-5.6,-5.05,1,2,1,"shine",.025);
 for(const s of [-1,1]){
  const m=(x,w)=>mirror(s,x,w);
- H(m(2.6,2),-5.8,-5.1,2,5,1,"goldPlate",.09);
- H(m(3.1,1),-1.7,-5.25,1,1,1,"shine",.04);
- H(m(4.3,1),-5.9,-2.4,1,3,4,"gold",.15);
- H(m(4.85,1),-5.2,-1.2,1,2,2,"gem",.09);
+ H(m(2.6,2),-5.8,-4.76,2,5,1,"goldPlate",.05);
+ H(m(3.1,1),-1.7,-4.94,1,1,1,"shine",.025);
+ H(m(4.02,1),-5.9,-2.4,1,3,4,"gold",.10);
+ H(m(4.55,1),-5.2,-1.2,1,2,2,"gem",.06);
 }
 // A feather is a continuous stepped vane, not a rectangle followed by an exposed shaft.
 // A narrow base is concealed by coverts; a wide, long blade narrows gradually near the tip.
@@ -54,11 +54,11 @@ function feather(slot,parent,name,point,angle,width,length,depth,mat="feather",p
 }
 
 for(const s of [-1,1])for(let i=0;i<5;i++){
- feather("HEAD","head","temple_"+s+"_"+i,[s*(4.8+i*.20),-4.9-i*.33,-.5+i*.16],Math.PI+s*(.36+i*.16),3,[6,7,8,7,5][i],2,"feather",-.08);
+ feather("HEAD","head","temple_"+s+"_"+i,[s*(4.55+i*.20),-4.9-i*.33,-.5+i*.16],Math.PI+s*(.36+i*.16),3,[6,7,8,7,5][i],2,"feather",-.08);
 }
 const halo=child("HEAD","head","halo",[0,-13.5,0]);
 for(const [x,z,w,d] of [[-3,-6,6,1],[-3,5,6,1],[-6,-3,1,6],[5,-3,1,6],[-5,-5,2,1],[3,-5,2,1],[-5,4,2,1],[3,4,2,1],[-5,-4,1,1],[4,-4,1,1],[-5,3,1,1],[4,3,1,1]])b("HEAD",halo,x,-.4,z,w,1,d,"halo",.01);
-for(const [x,z] of [[-1,-6],[5,-1],[-1,5],[-6,-1]])b("HEAD",halo,x,-.65,z,2,1,1,"gem",0);
+for(const [x,z,w,d] of [[-1,-6,2,1],[5,-1,1,2],[-1,5,2,1],[-6,-1,1,2]])b("HEAD",halo,x,-.61,z,w,1,d,"gem",0);
 C(-4,0,-2,8,11,4,"underBody",.66);
 C(-4,.25,-2.85,8,8,1,"breast",.20);
 C(-3.1,6.6,-3.04,6,3,1,"rib",.13);
@@ -89,6 +89,10 @@ for(const s of [-1,1]){
  const x=.8+i*1.95,y=[0,-1.5,-3.5,-4.5,-4.8,-4.4,-3,-1.7][i],len=[8,10,12,14,14,13,11,8][i];
  for(const back of [false,true]) feather("CHEST",wing,"secondary_"+s+"_"+i+"_"+back,[s*x,y,back?3.15+i*.15:-1.25+i*.12],-s*(.20+i*.045),4,len,2,"feather",back?.14:-.10);
  }
+ for(let i=0;i<7;i++){
+ const x=1.5+i*1.95,y=[3.5,1.4,-.5,-1.9,-1.8,-.4,1.5][i];
+ feather("CHEST",wing,"rear_"+s+"_"+i,[s*x,y,4.1+i*.12],-s*(.22+i*.045),3,[6,7,8,9,9,8,6][i],2,"covert",.11);
+ }
  for(let i=0;i<6;i++){
  const x=.7+i*2.1,y=[-1.3,-3,-4.5,-5.2,-5.0,-3.7][i];
  for(const back of [false,true])feather("CHEST",wing,"covert_"+s+"_"+i+"_"+back,[s*x,y,back?4.4+i*.12:-2.3+i*.10],-s*(.32+i*.04),3,6+(i%3),2,"covert",back?.14:-.12);
@@ -115,11 +119,11 @@ for(const s of [-1,1]){
 }
 // Keep UV allocations stable, but compress the physical feather cross-section.
 for(const slot of ["HEAD","CHEST"]){
- const factor=slot==="HEAD"?.40:.48;
+ const factor=slot==="HEAD"?.34:.34;
  for(const c of children[slot]){
-  if(!/^(temple_|primary_|secondary_|covert_)/.test(c.name))continue;
-  if(slot==="CHEST")c.point[2]=1.05+(c.point[2]-1.05)*.52;
-  c.rot[0]*=.65;
+  if(!/^(temple_|primary_|secondary_|covert_|rear_)/.test(c.name))continue;
+  if(slot==="CHEST")c.point[2]=1.05+(c.point[2]-1.05)*.34;
+  c.rot[0]*=.48;
   for(const box of slots[slot][c.name]){
    if(box.mat==="quill"){box.skip=true;continue;}
    const midZ=(box.z+box.d/2)*factor;
@@ -128,6 +132,7 @@ for(const slot of ["HEAD","CHEST"]){
   }
  }
 }
+for(const wing of ["wing_left","wing_right"])for(const box of slots.CHEST[wing]){box.z-=.30;box.zInflate=-.55;}
 for(const arm of ["left_arm","right_arm"])for(const box of slots.CHEST[arm]){
  if(box.mat==="medallion"||box.mat==="gem")box.skip=true;
  if(box.mat==="bracer")box.mat="bracerPlain";
@@ -215,7 +220,7 @@ function facePixel(mat,face,x,y,w,h,box){
  return choose(white,v>.79?1:v>.62?2:c>.74?2:Math.abs(u+.33*v-.54)<.17?4:3);
 }
 function atlas(parts){
- const pixels=new Uint8Array(N*N),glow=new Uint8Array(N*N),coverage=new Uint8Array(N*N);let u=0,v=0,row=0;
+ const pixels=new Uint8Array(N*N),glow=new Uint8Array(N*N),coverage=new Uint8Array(N*N),spark=new Uint8Array(N*N);let u=0,v=0,row=0;
  for(const boxes of Object.values(parts))for(const box of boxes){
   const {w,h,d,mat}=box,W=2*(w+d),T=h+d;
   if(u+W>S){u=0;v+=row+1;row=0;}
@@ -234,10 +239,16 @@ function atlas(parts){
       const diamond=Math.abs(U-.5)+Math.abs(V-.5);
       if(diamond<.29||Math.abs(U+V-.77)<.10)glow[ix]=col===21?21:6;
     }
+    if(["gold","goldPlate","brow","breast","backplate","pauldron","bracerPlain","greave","medallion","gem","sole","tabard","shine"].includes(mat)&&["front","back","side","top"].includes(face)&&[5,6,21,22].includes(col)){
+      const U=(x+.5)/(fw*K),V=(y+.5)/(fh*K);
+      const phase=((box.u*3+box.v*5)%11)*.035;
+      if(Math.abs(U+.55*V+phase-.72)<.105)spark[ix]=21;
+    }
    }
   }
  }
- return {pixels,glow,painted:coverage.reduce((a,b)=>a+b,0)};
+ for(let i=0;i<spark.length;i++)if(!spark[i])spark[i]=glow[i];
+ return {pixels,glow,spark,painted:coverage.reduce((a,b)=>a+b,0)};
 }
 function png(p,w,h){
  const be=n=>[n>>>24&255,n>>>16&255,n>>>8&255,n&255],crcTable=Array.from({length:256},(_,i)=>{let c=i;for(let j=0;j<8;j++)c=c&1?0xedb88320^(c>>>1):c>>>1;return c>>>0;});
@@ -292,7 +303,7 @@ function icon(slot){
  }
  return p;
 }
-const audit={};const pngs={};for(const [slot,parts] of Object.entries(slots)){const key={HEAD:"head",CHEST:"chest",LEGS:"legs",FEET:"feet"}[slot];const item={HEAD:"helmet",CHEST:"chestplate",LEGS:"leggings",FEET:"boots"}[slot];const a=atlas(parts);audit[slot]={boxes:Object.values(parts).flat().filter(b=>!b.skip).length,paintedTexels:a.painted,feathers:children[slot].filter(c=>/^(primary_|secondary_|covert_|temple_)/.test(c.name)).length};pngs["textures/models/armor/archer_"+key+".png"]=png(a.pixels,N,N);pngs["textures/models/armor/archer_"+key+"_glow.png"]=png(a.glow,N,N);pngs["textures/item/archer_"+item+".png"]=png(icon(slot),48,48);}
+const audit={};const pngs={};for(const [slot,parts] of Object.entries(slots)){const key={HEAD:"head",CHEST:"chest",LEGS:"legs",FEET:"feet"}[slot];const item={HEAD:"helmet",CHEST:"chestplate",LEGS:"leggings",FEET:"boots"}[slot];const a=atlas(parts);audit[slot]={boxes:Object.values(parts).flat().filter(b=>!b.skip).length,paintedTexels:a.painted,feathers:children[slot].filter(c=>/^(primary_|secondary_|covert_|temple_|rear_)/.test(c.name)).length};pngs["textures/models/armor/archer_"+key+".png"]=png(a.pixels,N,N);pngs["textures/models/armor/archer_"+key+"_glow.png"]=png(a.glow,N,N);pngs["textures/models/armor/archer_"+key+"_spark.png"]=png(a.spark,N,N);pngs["textures/item/archer_"+item+".png"]=png(icon(slot),48,48);}
 const num=x=>Number(x).toFixed(3).replace(/0+$/,"").replace(/\.$/,".0")+"F";
 const args=a=>a.map(num).join(", ");
 const builder=boxes=> "CubeListBuilder.create()"+(boxes??[]).filter(o=>!o.skip).map(o=>`\n                    .texOffs(${o.u}, ${o.v}).addBox(${args([o.x,o.y,o.z,o.w,o.h,o.d])}, new CubeDeformation(${o.zInflate===undefined?num(o.inflate):args([o.inflate,o.inflate,o.zInflate])}))`).join("");
