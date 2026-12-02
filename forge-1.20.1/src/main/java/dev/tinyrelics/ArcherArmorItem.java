@@ -29,7 +29,7 @@ public class ArcherArmorItem extends ArmorItem {
 
     @Override
     public String getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, String type) {
-        return TinyRelics.MODID + ":textures/models/armor/archer_" + slot.getName() + ".png";
+        return TinyRelics.MODID + ":" + animatedTexture(entity, slot);
     }
 
     @Override
@@ -40,6 +40,14 @@ public class ArcherArmorItem extends ArmorItem {
                 return ArcherArmorModels.get(slot, entity);
             }
         });
+    }
+
+    /** Animated diffuse texture: deliberately visible even if a shader skips the glow layer. */
+    private static String animatedTexture(Entity entity, EquipmentSlot slot) {
+        String base = "textures/models/armor/archer_" + slot.getName();
+        if (entity == null) return base + ".png";
+        int cycle = Math.floorMod(entity.tickCount + 13 * slot.ordinal(), 64);
+        return cycle < 30 ? base + "_shine_" + (cycle / 5) + ".png" : base + ".png";
     }
 
     @Override

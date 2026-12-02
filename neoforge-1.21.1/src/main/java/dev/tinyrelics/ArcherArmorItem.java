@@ -22,7 +22,15 @@ public class ArcherArmorItem extends ArmorItem {
 
     @Override
     public ResourceLocation getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, ArmorMaterial.Layer layer, boolean innerModel) {
-        return ResourceLocation.fromNamespaceAndPath(TinyRelics.MODID, "textures/models/armor/archer_" + slot.getName() + ".png");
+        return ResourceLocation.fromNamespaceAndPath(TinyRelics.MODID, animatedTexture(entity, slot));
+    }
+
+    /** Animated diffuse texture: deliberately visible even if a shader skips the glow layer. */
+    private static String animatedTexture(Entity entity, EquipmentSlot slot) {
+        String base = "textures/models/armor/archer_" + slot.getName();
+        if (entity == null) return base + ".png";
+        int cycle = Math.floorMod(entity.tickCount + 13 * slot.ordinal(), 64);
+        return cycle < 30 ? base + "_shine_" + (cycle / 5) + ".png" : base + ".png";
     }
 
     @Override
