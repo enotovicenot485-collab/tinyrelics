@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const make = ()=>{
 const S=256,K=3,N=S*K;
-// Sky Archer V4.1: preserve V4 silhouette and UVs; slim feather depth, remove wrist jewels, pulse chest/belt.
+// Sky Archer V4.2: preserve wing span, sculpt broad feather vanes with continuous shading; replace checkerboard undercloth.
 const pal=["000000","3c2520","75441e","aa651d","db9429","f7c74b","fff0a0","fffdf2","e9e2de","c9bfd7","9a8bab","675d7d","4b3027","86512d","bd844b","fff9df","e7c686","443b55","83738e","b3a5bf","f8ecd5","fff7ca","f4ae29","583b28","c7a19a"];
 const slots={HEAD:{},CHEST:{},LEGS:{},FEET:{}};
 const baseParts={head:[0,0,0],hat:[0,0,0],body:[0,0,0],right_arm:[-5,2,0],left_arm:[5,2,0],right_leg:[-1.9,12,0],left_leg:[1.9,12,0]};
@@ -26,24 +26,40 @@ for(const s of [-1,1]){
  H(m(4.3,1),-5.9,-2.4,1,3,4,"gold",.15);
  H(m(4.85,1),-5.2,-1.2,1,2,2,"gem",.09);
 }
-// Solid three-step vane with a raised shaft, independently angled.
+// A feather is a continuous stepped vane, not a rectangle followed by an exposed shaft.
+// A narrow base is concealed by coverts; a wide, long blade narrows gradually near the tip.
+// Segment textures share the same longitudinal coordinates, so there are no transverse outlines at joins.
 function feather(slot,parent,name,point,angle,width,length,depth,mat="feather",pitch=0){
- const n=child(slot,parent,name,point,[pitch,0,angle]),a=Math.max(2,Math.floor(length*.56)),mid=Math.max(1,Math.floor(length*.27)),tip=length-a-mid,z=-depth/2;
- b(slot,n,-width/2,0,z,width,a,depth,mat,.035);
- b(slot,n,-(width-1)/2,a-.12,z+.19,width-1,mid+1,Math.max(1,depth-1),mat,.025);
- if(tip>0)b(slot,n,-.5,a+mid+.36,z+.43,1,tip,1,mat,.015);
- if(width>=3&&length>=8){
- b(slot,n,-.5,.4,z-.40,1,a+mid-1,1,"quill",.01);
- b(slot,n,-.5,.25,z+depth-.42,1,a+mid-2,1,"quill",.015);
+ const n=child(slot,parent,name,point,[pitch,0,angle]);
+ const sign=name.includes("_-1_")?-1:1;
+ const root=Math.max(1,Math.floor(length*.13)), tip=Math.max(1,Math.floor(length*.08));
+ const taper=Math.max(1,Math.floor(length*.13)), shoulder=Math.max(1,Math.floor(length*.22));
+ const broad=length-root-tip-taper-shoulder;
+ if(broad<1)throw Error("feather too short "+name);
+ const spans=[[root,width-1,1],[broad,width,1],[shoulder,width,0.86],[taper,Math.max(2,width-1),0.70],[tip,1,0.50]];
+ // On long feathers the last two steps have a wider penultimate segment and a very short rounded tip.
+ // All sections meet exactly in Y; their shallow relief is centered around the same feather plane.
+ let y=0;
+ for(let i=0;i<spans.length;i++){
+  const [h,w,profile]=spans[i];
+  const sweep=sign*.33*(y/length)*(y/length);
+  b(slot,n,sweep-w/2,y,-depth/2,w,h,depth,mat,0);
+  const box=slots[slot][n].at(-1);
+  box.featherStart=y;box.featherLength=length;box.featherProfile=profile;
+  box.firstFeatherSegment=i===0;box.lastFeatherSegment=i===spans.length-1;
+  box.featherSeed=Array.from(name).reduce((sum,c)=>sum+c.charCodeAt(0),0)%5;
+  y+=h;
  }
+ if(y!==length)throw Error("feather length changed");
 }
+
 for(const s of [-1,1])for(let i=0;i<5;i++){
  feather("HEAD","head","temple_"+s+"_"+i,[s*(4.8+i*.20),-4.9-i*.33,-.5+i*.16],Math.PI+s*(.36+i*.16),3,[6,7,8,7,5][i],2,"feather",-.08);
 }
 const halo=child("HEAD","head","halo",[0,-13.5,0]);
 for(const [x,z,w,d] of [[-3,-6,6,1],[-3,5,6,1],[-6,-3,1,6],[5,-3,1,6],[-5,-5,2,1],[3,-5,2,1],[-5,4,2,1],[3,4,2,1],[-5,-4,1,1],[4,-4,1,1],[-5,3,1,1],[4,3,1,1]])b("HEAD",halo,x,-.4,z,w,1,d,"halo",.01);
 for(const [x,z] of [[-1,-6],[5,-1],[-1,5],[-6,-1]])b("HEAD",halo,x,-.65,z,2,1,1,"gem",0);
-C(-4,0,-2,8,11,4,"under",.66);
+C(-4,0,-2,8,11,4,"underBody",.66);
 C(-4,.25,-2.85,8,8,1,"breast",.20);
 C(-3.1,6.6,-3.04,6,3,1,"rib",.13);
 C(-1.5,2.1,-3.48,3,3,1,"medallion",.07);
@@ -56,7 +72,7 @@ for(const s of [-1,1]){
  C(m(2.55,1),.25,-3.25,1,3,1,"gold",.04);
  C(m(2.75,1),4.3,-3.16,1,4,1,"goldPlate",.06);
  const arm=s===1?"left_arm":"right_arm",ax=s===1?-1:-3;
- b("CHEST",arm,ax,-2,-2,4,11,4,"under",.50);
+ b("CHEST",arm,ax,-2,-2,4,11,4,"underArm",.50);
  b("CHEST",arm,ax-.55,-2.45,-2.55,5,3,5,"pauldron",.35);
  b("CHEST",arm,ax-.35,.20,-2.7,5,2,5,"pauldron",.17);
  b("CHEST",arm,ax+.2,-2.78,-1.7,3,2,4,"ivory",.18);
@@ -83,7 +99,7 @@ L(-1.5,8.75,-3.25,3,3,1,"medallion",.07);
 L(-.5,9.7,-4.15,1,1,1,"gem",.05);
 for(const s of [-1,1]){
  const leg=s===1?"left_leg":"right_leg",m=(x,w)=>mirror(s,x,w);
- b("LEGS",leg,-2,0,-2,4,8,4,"under",.35);
+ b("LEGS",leg,-2,0,-2,4,8,4,"underLeg",.35);
  b("LEGS",leg,-1.5,.1,-2.65,3,5,1,"greave",.08);
  // mirrored inner tabard halves: local coordinates face the center of the player
  b("LEGS",leg,m(-1.9,2),-.2,-3.35,2,7,1,"tabard",.04);
@@ -108,7 +124,7 @@ for(const slot of ["HEAD","CHEST"]){
    if(box.mat==="quill"){box.skip=true;continue;}
    const midZ=(box.z+box.d/2)*factor;
    box.z=midZ-box.d/2;
-   box.zInflate=(box.d*factor-box.d)/2+box.inflate;
+   box.zInflate=(box.d*factor*(box.featherProfile??1)-box.d)/2+box.inflate;
   }
  }
 }
@@ -119,7 +135,7 @@ for(const arm of ["left_arm","right_arm"])for(const box of slots.CHEST[arm]){
 for(const slot of ["CHEST","LEGS"])for(const box of slots[slot].body)
  if(box.mat==="medallion")box.glint=true;
 const gold=[2,3,4,5,6],white=[11,10,9,8,7],dark=[17,11,18,19,9];
-function facePixel(mat,face,x,y,w,h){
+function facePixel(mat,face,x,y,w,h,box){
  const u=(x+.5)/w,v=(y+.5)/h,c=Math.abs(u-.5)*2,rim=x===0||x===w-1||y===0||y===h-1,inner=x===1||x===w-2||y===1||y===h-2,front=face==="front"||face==="back",vertical=face!=="top"&&face!=="bottom",shade=face==="top"?1:face==="bottom"?-1:0;
  const choose=(p,q)=>p[Math.max(0,Math.min(4,q+shade))];
  if(mat==="halo")return y===0?21:6;
@@ -134,17 +150,44 @@ function facePixel(mat,face,x,y,w,h){
   }
   return choose(gold,v>.76?1:Math.abs(u+.52*v-.58)<.13?4:v<.34?3:2);
  }
- if(mat==="leather"||mat==="under"){
-  if(rim)return mat==="leather"?1:17;
-  if(mat==="leather")return (x%5===1&&y===2)?5:(y===1||v<.25?13:v>.72?12:14);
-  return choose(dark,((Math.floor(x/3)+Math.floor(y/3))%2===0?2:1)+(v<.25?1:0));
+ if(mat==="leather"){
+  if(rim)return 1;
+  return (x%5===1&&y===2)?5:(y===1||v<.25?13:v>.72?12:14);
+ }
+ if(["underBody","underArm","underLeg"].includes(mat)){
+  // Ivory woven lining, with long connected folds instead of the old purple checker pattern.
+  const fold=Math.abs(u-.24)<.065||Math.abs(u-.76)<.065;
+  const seam=c>.87;
+  if(face==="bottom")return 10;
+  if(face==="top")return 8;
+  if(seam)return 10;
+  if(mat==="underArm"&&v>.35&&v<.55){
+   const band=(v-.35)/.20;
+   if(band<.13||band>.87)return 10;
+   if(band<.26||band>.74)return 8;
+   return fold?9:7;
+  }
+  if(fold)return 9;
+  if(Math.abs(u-.42)<.12)return 7;
+  if(v>.90)return 9;
+  return 8;
  }
  if(["feather","covert","quill"].includes(mat)){
-  if(mat==="quill")return rim?9:7;
-  if(!vertical)return face==="top"?7:10;
-  if(rim)return 10;if(c<.17)return 7;
-  const barb=((y+Math.floor(c*3))%7===0);
-  return choose(white,c>.78?1:c>.55?2:barb?2:v>.83?2:4);
+  // A soft ivory vane: the longitudinal rachis is painted, never an exposed rod.
+  if(mat==="quill")return 8;
+  const t=(box.featherStart+(y+.5)/K)/box.featherLength;
+  if(face==="top"||face==="bottom")return box.lastFeatherSegment?8:9;
+  if(!front)return t>.83?9:8;
+  const axis=Math.abs(u-.5)*2;
+  const edge=x===0||x===w-1;
+  if(edge)return 9;
+  // Diagonal barb texture stays aligned along the whole feather, not each box.
+  const barb=(Math.floor(t*box.featherLength*K+axis*4+box.featherSeed)%9===0);
+  if(axis<.17)return 7;
+  if(t>.94)return 8;
+  if(axis>.72)return barb?10:9;
+  if(axis>.46)return barb?9:8;
+  return barb?8:(mat==="covert"?20:7);
  }
  if(mat==="medallion"){
   if(rim)return 2;const d=c+Math.abs(v-.5)*2;
@@ -172,16 +215,18 @@ function facePixel(mat,face,x,y,w,h){
  return choose(white,v>.79?1:v>.62?2:c>.74?2:Math.abs(u+.33*v-.54)<.17?4:3);
 }
 function atlas(parts){
- const pixels=new Uint8Array(N*N),glow=new Uint8Array(N*N);let u=0,v=0,row=0;
+ const pixels=new Uint8Array(N*N),glow=new Uint8Array(N*N),coverage=new Uint8Array(N*N);let u=0,v=0,row=0;
  for(const boxes of Object.values(parts))for(const box of boxes){
   const {w,h,d,mat}=box,W=2*(w+d),T=h+d;
   if(u+W>S){u=0;v+=row+1;row=0;}
   if(v+T>S)throw Error("atlas overflow "+v+" "+T);
+  if(![box.x,box.y,box.z,box.inflate,box.zInflate??box.inflate].every(Number.isFinite)||d+2*(box.zInflate??box.inflate)<=0)throw Error("invalid cube dimensions");
   box.u=u;box.v=v;row=Math.max(row,T);u+=W+1;
   const faces=[[box.u+d,box.v,w,d,"top"],[box.u+d+w,box.v,w,d,"bottom"],[box.u,box.v+d,d,h,"side"],[box.u+d,box.v+d,w,h,"front"],[box.u+d+w,box.v+d,d,h,"side"],[box.u+2*d+w,box.v+d,w,h,"back"]];
   for(const [fx,fy,fw,fh,face] of faces)for(let y=0;y<fh*K;y++)for(let x=0;x<fw*K;x++){
-   const ix=(fy*K+y)*N+fx*K+x,col=facePixel(mat,face,x,y,fw*K,fh*K);
-   pixels[ix]=col;
+   const ix=(fy*K+y)*N+fx*K+x,col=facePixel(mat,face,x,y,fw*K,fh*K,box);
+   if(ix<0||ix>=pixels.length||coverage[ix]||!Number.isInteger(col)||col<=0||col>=pal.length)throw Error("unpainted/overlapping UV "+mat+" "+face+" "+ix);
+   coverage[ix]=1;pixels[ix]=col;
    if(!box.skip){
     if(mat==="halo"||mat==="gem")glow[ix]=col===2||col===4?0:col;
     if(box.glint&&(face==="front")&&col!==2&&col!==3){
@@ -192,7 +237,7 @@ function atlas(parts){
    }
   }
  }
- return {pixels,glow};
+ return {pixels,glow,painted:coverage.reduce((a,b)=>a+b,0)};
 }
 function png(p,w,h){
  const be=n=>[n>>>24&255,n>>>16&255,n>>>8&255,n&255],crcTable=Array.from({length:256},(_,i)=>{let c=i;for(let j=0;j<8;j++)c=c&1?0xedb88320^(c>>>1):c>>>1;return c>>>0;});
@@ -247,7 +292,7 @@ function icon(slot){
  }
  return p;
 }
-const pngs={};for(const [slot,parts] of Object.entries(slots)){const key={HEAD:"head",CHEST:"chest",LEGS:"legs",FEET:"feet"}[slot];const item={HEAD:"helmet",CHEST:"chestplate",LEGS:"leggings",FEET:"boots"}[slot];const a=atlas(parts);pngs["textures/models/armor/archer_"+key+".png"]=png(a.pixels,N,N);pngs["textures/models/armor/archer_"+key+"_glow.png"]=png(a.glow,N,N);pngs["textures/item/archer_"+item+".png"]=png(icon(slot),48,48);}
+const audit={};const pngs={};for(const [slot,parts] of Object.entries(slots)){const key={HEAD:"head",CHEST:"chest",LEGS:"legs",FEET:"feet"}[slot];const item={HEAD:"helmet",CHEST:"chestplate",LEGS:"leggings",FEET:"boots"}[slot];const a=atlas(parts);audit[slot]={boxes:Object.values(parts).flat().filter(b=>!b.skip).length,paintedTexels:a.painted,feathers:children[slot].filter(c=>/^(primary_|secondary_|covert_|temple_)/.test(c.name)).length};pngs["textures/models/armor/archer_"+key+".png"]=png(a.pixels,N,N);pngs["textures/models/armor/archer_"+key+"_glow.png"]=png(a.glow,N,N);pngs["textures/item/archer_"+item+".png"]=png(icon(slot),48,48);}
 const num=x=>Number(x).toFixed(3).replace(/0+$/,"").replace(/\.$/,".0")+"F";
 const args=a=>a.map(num).join(", ");
 const builder=boxes=> "CubeListBuilder.create()"+(boxes??[]).filter(o=>!o.skip).map(o=>`\n                    .texOffs(${o.u}, ${o.v}).addBox(${args([o.x,o.y,o.z,o.w,o.h,o.d])}, new CubeDeformation(${o.zInflate===undefined?num(o.inflate):args([o.inflate,o.inflate,o.zInflate])}))`).join("");
@@ -290,7 +335,7 @@ ${Object.entries(slots).map(([slot,parts])=>`            case ${slot} -> {\n${Ob
     }
 }
 `;
-return {pngs,java};
+return {pngs,java,audit};
 };
 const {pngs,java}=make();
 for(const project of ['forge-1.20.1','neoforge-1.21.1']){for(const [name,data] of Object.entries(pngs)){const file=path.join(project,'src/main/resources/assets/tinyrelics',name);fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,data);}fs.writeFileSync(path.join(project,'src/main/java/dev/tinyrelics/client/ArcherArmorModels.java'),java);}
