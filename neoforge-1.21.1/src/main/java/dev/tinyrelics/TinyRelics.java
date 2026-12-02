@@ -127,6 +127,22 @@ public class TinyRelics {
                     1.0F,
                     0.0F));
 
+    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> ARCHER_MATERIAL = ARMOR_MATERIALS.register("archer",
+            () -> new ArmorMaterial(
+                    Util.make(new EnumMap<>(ArmorItem.Type.class), defense -> {
+                        defense.put(ArmorItem.Type.HELMET, 3);
+                        defense.put(ArmorItem.Type.CHESTPLATE, 6);
+                        defense.put(ArmorItem.Type.LEGGINGS, 4);
+                        defense.put(ArmorItem.Type.BOOTS, 2);
+                        defense.put(ArmorItem.Type.BODY, 6);
+                    }),
+                    15,
+                    SoundEvents.ARMOR_EQUIP_NETHERITE,
+                    () -> Ingredient.of(net.minecraft.world.item.Items.GOLD_INGOT),
+                    List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath(MODID, "archer"))),
+                    1.0F,
+                    0.0F));
+
     /** 4 + 7 + 5 + 2 = 18 armor points for the full set. */
     public static final DeferredHolder<ArmorMaterial, ArmorMaterial> BLOOD_MATERIAL = ARMOR_MATERIALS.register("blood",
             () -> new ArmorMaterial(
@@ -178,6 +194,15 @@ public class TinyRelics {
             () -> new ChaosArmorItem(ArmorItem.Type.LEGGINGS, new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
     public static final DeferredItem<ChaosArmorItem> CHAOS_BOOTS = ITEMS.register("chaos_boots",
             () -> new ChaosArmorItem(ArmorItem.Type.BOOTS, new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
+
+    public static final DeferredItem<ArcherArmorItem> ARCHER_HELMET = ITEMS.register("archer_helmet",
+            () -> new ArcherArmorItem(ArmorItem.Type.HELMET, new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
+    public static final DeferredItem<ArcherArmorItem> ARCHER_CHESTPLATE = ITEMS.register("archer_chestplate",
+            () -> new ArcherArmorItem(ArmorItem.Type.CHESTPLATE, new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
+    public static final DeferredItem<ArcherArmorItem> ARCHER_LEGGINGS = ITEMS.register("archer_leggings",
+            () -> new ArcherArmorItem(ArmorItem.Type.LEGGINGS, new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
+    public static final DeferredItem<ArcherArmorItem> ARCHER_BOOTS = ITEMS.register("archer_boots",
+            () -> new ArcherArmorItem(ArmorItem.Type.BOOTS, new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
 
     public static final DeferredItem<BloodArmorItem> BLOOD_HELMET = ITEMS.register("blood_helmet",
             () -> new BloodArmorItem(ArmorItem.Type.HELMET, new Item.Properties().rarity(Rarity.EPIC).fireResistant()));

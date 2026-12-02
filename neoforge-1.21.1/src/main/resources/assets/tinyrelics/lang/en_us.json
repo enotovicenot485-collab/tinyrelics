@@ -163,5 +163,10 @@
   "guide.tinyrelics.roadmap.pirate.about": "A musket, a cutlass\nand a faithful green parrot.\nHis own ship and his own treasure.",
   "guide.tinyrelics.roadmap.shogun.about": "An oni mask and a long katana.\nA strike too fast to see.",
   "guide.tinyrelics.roadmap.soon": "In the coming updates",
-  "message.tinyrelics.shield_wait": "Shield recharging: %s s more"
+  "message.tinyrelics.shield_wait": "Shield recharging: %s s more",
+  "item.tinyrelics.archer_helmet": "Sky Archer Helmet",
+  "item.tinyrelics.archer_chestplate": "Sky Archer Chestplate",
+  "item.tinyrelics.archer_leggings": "Sky Archer Leggings",
+  "item.tinyrelics.archer_boots": "Sky Archer Boots",
+  "item.tinyrelics.archer_armor.tooltip": "Celestial armor — preview version"
 }
