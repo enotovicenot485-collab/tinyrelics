@@ -130,6 +130,12 @@ public final class ClientSetup {
         event.registerItem(new IClientItemExtensions() {
             @Override
             public HumanoidModel<?> getHumanoidArmorModel(LivingEntity entity, ItemStack stack, EquipmentSlot slot, HumanoidModel<?> original) {
+                return ArcherArmorModels.get(slot, entity);
+            }
+        }, TinyRelics.ARCHER_HELMET.get(), TinyRelics.ARCHER_CHESTPLATE.get(), TinyRelics.ARCHER_LEGGINGS.get(), TinyRelics.ARCHER_BOOTS.get());
+        event.registerItem(new IClientItemExtensions() {
+            @Override
+            public HumanoidModel<?> getHumanoidArmorModel(LivingEntity entity, ItemStack stack, EquipmentSlot slot, HumanoidModel<?> original) {
                 return BloodArmorModels.get(slot);
             }
         }, TinyRelics.BLOOD_HELMET.get(), TinyRelics.BLOOD_CHESTPLATE.get(), TinyRelics.BLOOD_LEGGINGS.get(), TinyRelics.BLOOD_BOOTS.get());
@@ -158,6 +164,7 @@ public final class ClientSetup {
     private static void addGlow(EntityRenderer renderer) {
         if (renderer instanceof LivingEntityRenderer living) {
             living.addLayer(new NecroGlowLayer(living));
+            living.addLayer(new ArcherGlowLayer(living));
         }
     }
 

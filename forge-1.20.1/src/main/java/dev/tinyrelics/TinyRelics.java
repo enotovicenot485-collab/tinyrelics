@@ -100,6 +100,15 @@ public class TinyRelics {
     public static final RegistryObject<Item> CHAOS_BOOTS = ITEMS.register("chaos_boots",
             () -> new ChaosArmorItem(ArmorItem.Type.BOOTS, new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
 
+    public static final RegistryObject<Item> ARCHER_HELMET = ITEMS.register("archer_helmet",
+            () -> new ArcherArmorItem(ArmorItem.Type.HELMET, new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
+    public static final RegistryObject<Item> ARCHER_CHESTPLATE = ITEMS.register("archer_chestplate",
+            () -> new ArcherArmorItem(ArmorItem.Type.CHESTPLATE, new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
+    public static final RegistryObject<Item> ARCHER_LEGGINGS = ITEMS.register("archer_leggings",
+            () -> new ArcherArmorItem(ArmorItem.Type.LEGGINGS, new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
+    public static final RegistryObject<Item> ARCHER_BOOTS = ITEMS.register("archer_boots",
+            () -> new ArcherArmorItem(ArmorItem.Type.BOOTS, new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
+
     public static final RegistryObject<Item> BLOOD_HELMET = ITEMS.register("blood_helmet",
             () -> new BloodArmorItem(ArmorItem.Type.HELMET, new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
     public static final RegistryObject<Item> BLOOD_CHESTPLATE = ITEMS.register("blood_chestplate",

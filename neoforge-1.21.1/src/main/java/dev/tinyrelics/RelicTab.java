@@ -67,6 +67,8 @@ public final class RelicTab {
                 TinyRelics.BLOOD_BLADE.get(), TinyRelics.BLOOD_INGOT.get(),
                 TinyRelics.BLOOD_DROP_ITEM.get(), TinyRelics.DIRTY_BLOOD_ITEM.get(),
                 TinyRelics.BLOOD_ALTAR_ITEM.get());
+        row(output, nextGap, TinyRelics.ARCHER_HELMET.get(), TinyRelics.ARCHER_CHESTPLATE.get(),
+                TinyRelics.ARCHER_LEGGINGS.get(), TinyRelics.ARCHER_BOOTS.get());
         banner(output, SHOP);
         row(output, nextGap, TinyRelics.KEEPING_CHARM.get(), TinyRelics.GUIDE_BOOK.get());
     }
