@@ -1,5 +1,7 @@
 package dev.tinyrelics.client;
 
+import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.resources.ResourceLocation;
 import dev.tinyrelics.ChaosSet;
 import dev.tinyrelics.TinyRelics;
 import net.minecraftforge.client.event.RenderPlayerEvent;
@@ -32,6 +34,7 @@ public final class ClientSetup {
 
     private static void registerScreens(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
+            registerBowProperties();
             MenuScreens.register(TinyRelics.BLOOD_ALTAR_MENU.get(), BloodAltarScreen::new);
             MenuScreens.register(TinyRelics.BONE_CRUSHER_MENU.get(), BoneMachineScreen::new);
             MenuScreens.register(TinyRelics.SOUL_PRESS_MENU.get(), BoneMachineScreen::new);
@@ -66,6 +69,15 @@ public final class ClientSetup {
         if (event.getEntity().isInvisible() && ChaosSet.hasFullSet(event.getEntity())) {
             event.setCanceled(true);
         }
+    }
+
+    private static void registerBowProperties() {
+        var pull = new ResourceLocation("pull");
+        ItemProperties.register(TinyRelics.CELESTIAL_BOW.get(), pull, (stack, level, entity, seed) ->
+                entity != null && entity.getUseItem() == stack ? (stack.getUseDuration() - entity.getUseItemRemainingTicks()) / 20.0F : 0.0F);
+        var pulling = new ResourceLocation("pulling");
+        ItemProperties.register(TinyRelics.CELESTIAL_BOW.get(), pulling, (stack, level, entity, seed) ->
+                entity != null && entity.getUseItem() == stack ? 1.0F : 0.0F);
     }
 
     private static void registerKeys(RegisterKeyMappingsEvent event) {

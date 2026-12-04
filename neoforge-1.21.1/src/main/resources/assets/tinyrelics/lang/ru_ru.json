@@ -1,4 +1,9 @@
 {
+  "item.tinyrelics.celestial_helmet": "Шлем Небесного лучника",
+  "item.tinyrelics.celestial_chestplate": "Кираса Небесного лучника",
+  "item.tinyrelics.celestial_leggings": "Поножи Небесного лучника",
+  "item.tinyrelics.celestial_boots": "Сапоги Небесного лучника",
+  "item.tinyrelics.celestial_bow": "Лук «Небесный лучник»",
   "item.tinyrelics.keeping_charm": "Амулет сохранения",
   "item.tinyrelics.keeping_charm.tooltip": "После смерти вернёт весь инвентарь",
   "item.tinyrelics.keeping_charm.tooltip2": "Один амулет при этом ломается",

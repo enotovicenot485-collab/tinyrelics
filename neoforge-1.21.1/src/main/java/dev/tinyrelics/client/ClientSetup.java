@@ -1,5 +1,7 @@
 package dev.tinyrelics.client;
 
+import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.resources.ResourceLocation;
 import dev.tinyrelics.ChaosSet;
 import dev.tinyrelics.TinyRelics;
 import net.neoforged.neoforge.client.event.RenderPlayerEvent;
@@ -12,6 +14,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
@@ -44,6 +47,7 @@ public final class ClientSetup {
     }
 
     public static void init(IEventBus modBus) {
+        modBus.addListener((FMLClientSetupEvent event) -> event.enqueueWork(ClientSetup::registerBowProperties));
         modBus.addListener(ClientSetup::registerKeys);
         modBus.addListener(ClientSetup::registerScreens);
         modBus.addListener(ClientSetup::registerRenderers);
@@ -70,6 +74,15 @@ public final class ClientSetup {
         if (event.getEntity().isInvisible() && ChaosSet.hasFullSet(event.getEntity())) {
             event.setCanceled(true);
         }
+    }
+
+    private static void registerBowProperties() {
+        var pull = ResourceLocation.withDefaultNamespace("pull");
+        ItemProperties.register(TinyRelics.CELESTIAL_BOW.get(), pull, (stack, level, entity, seed) ->
+                entity != null && entity.getUseItem() == stack ? (stack.getUseDuration(entity) - entity.getUseItemRemainingTicks()) / 20.0F : 0.0F);
+        var pulling = ResourceLocation.withDefaultNamespace("pulling");
+        ItemProperties.register(TinyRelics.CELESTIAL_BOW.get(), pulling, (stack, level, entity, seed) ->
+                entity != null && entity.getUseItem() == stack ? 1.0F : 0.0F);
     }
 
     private static void registerKeys(RegisterKeyMappingsEvent event) {
@@ -115,6 +128,13 @@ public final class ClientSetup {
 
     /** The necromancer armor is drawn with its own 3D model instead of the plain armor shape. */
     private static void registerExtensions(RegisterClientExtensionsEvent event) {
+        event.registerItem(new IClientItemExtensions() {
+            @Override
+            public HumanoidModel<?> getHumanoidArmorModel(LivingEntity entity, ItemStack stack, EquipmentSlot slot, HumanoidModel<?> original) {
+                return CelestialArcherModel.get(slot, entity);
+            }
+        }, TinyRelics.CELESTIAL_HELMET.get(), TinyRelics.CELESTIAL_CHESTPLATE.get(),
+                TinyRelics.CELESTIAL_LEGGINGS.get(), TinyRelics.CELESTIAL_BOOTS.get());
         event.registerItem(new IClientItemExtensions() {
             @Override
             public HumanoidModel<?> getHumanoidArmorModel(LivingEntity entity, ItemStack stack, EquipmentSlot slot, HumanoidModel<?> original) {
